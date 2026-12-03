@@ -116,8 +116,8 @@ table.et{width:100%;border-collapse:collapse;min-width:960px}
 .menu button:disabled{opacity:.45;cursor:not-allowed}
 .menu .del{color:#ef4444}
 .back{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:80}
-.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,calc(100vw - 24px));max-height:90vh;background:#fff;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:85}
-.modal.sm{width:min(440px,calc(100vw - 24px))}
+.modal{position:fixed;left:50%;top:calc(50% + 50px);transform:translate(-50%,-50%);width:min(860px,calc(100vw - 24px));max-height:min(90vh,calc(100vh - 220px));background:#fff;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:85}
+.modal.sm{width:min(440px,calc(100vw - 24px));top:50%;max-height:90vh}
 .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .mh h2{margin:0;font-size:18px;font-weight:700}
 .x{border:0;background:none;padding:6px;border-radius:6px;color:#374151;display:inline-flex}
@@ -145,10 +145,12 @@ table.et{width:100%;border-collapse:collapse;min-width:960px}
 .s1{background:var(--okB);color:var(--okT)}
 .s2{background:var(--drB);color:var(--drT)}
 .s3{background:#f3f4f6;color:#374151}
-.pg{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.pg{--rvc:minmax(0,1fr) 236px 178px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
 .pg.need{border-color:var(--drL);box-shadow:0 0 0 1px var(--drL)}
-.pgh{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
+.pgh{display:grid;grid-template-columns:var(--rvc);gap:8px 14px;align-items:end;padding:11px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.pgh .ttl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;padding-bottom:3px}
 .pgh b{font-size:14px}
+.plh{display:grid;grid-template-columns:var(--rvc);gap:0 14px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9ca3af}
 .tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap}
 .tag.ok{background:var(--okB);color:var(--okT)}
 .tag.dr{background:var(--drB);color:var(--drT)}
@@ -157,19 +159,20 @@ table.et{width:100%;border-collapse:collapse;min-width:960px}
 .asg select.need{border:2px solid var(--drL);background:#fffbeb}
 .req{font-size:10.5px;font-weight:700;color:#92400e;background:var(--drB);border-radius:4px;padding:1px 5px}
 .pl{list-style:none;margin:0;padding:0}
-.pl li{display:grid;grid-template-columns:92px minmax(0,1fr) 220px auto;gap:4px 10px;padding:8px 12px;border-top:1px solid #f3f4f6;font-size:13px;align-items:center}
+.pl li{display:grid;grid-template-columns:var(--rvc);gap:5px 14px;padding:10px 14px;border-top:1px solid #f3f4f6;font-size:13px;align-items:center}
+.pl .nm{min-width:0;overflow-wrap:anywhere}
 .pl li:first-child{border-top:0}
 .pt{color:var(--mut);font-size:12px}
-.po{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.po{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:4px;justify-self:start;text-align:center;line-height:1.25}
 .po.link{background:var(--okB);color:var(--okT)}
 .po.draft{background:var(--drB);color:var(--drT)}
 .po.blocked{background:#f3f4f6;color:#4b5563}
-.why{grid-column:2/-1;color:#7c2d12;font-size:12px}
-.rs{display:flex;align-items:center;gap:6px;justify-content:flex-end}
-.rs select{height:30px;width:100%;max-width:206px;border:1px solid #d1d5db;border-radius:7px;padding:0 6px;background:#fff;font-size:12.5px}
-.rs select.need{border:2px solid var(--drL);background:#fffbeb}
-.setall{display:flex;align-items:center;gap:6px;font-size:12px;color:#4b5563;margin-left:auto}
-.setall select{height:30px;border:1px solid #d1d5db;border-radius:7px;padding:0 6px;background:#fff;font-size:12.5px;max-width:200px}
+.why{grid-column:1/-1;color:#7c2d12;font-size:12px;margin-top:1px}
+.rs{display:block;min-width:0}
+.rs select{height:34px;width:100%;border:1px solid #d1d5db;border-radius:7px;padding:0 8px;background:#fff;font-size:12.5px}
+.rs select.need{border:1.5px solid var(--drL);background:#fffbeb}
+.setall{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9ca3af;min-width:0}
+.setall select{height:34px;width:100%;border:1px dashed #cbd5e1;border-radius:7px;padding:0 8px;background:#fff;font-size:12.5px;color:#4b5563}
 .why.muted{color:#4b5563}
 .dupc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:10px 0}
 .dupc select{height:32px;border:1px solid #d1d5db;border-radius:7px;padding:0 8px;background:#fff;font-size:13px}
@@ -631,9 +634,9 @@ function reviewHTML(file,m){
  const groups=srcInsts.map(function(id){
   const present=DB[S.sys].instances.indexOf(id)>=0;
   const ps=plan.filter(p=>p.src.inst===id);
-  const setall=ps.length>1?'<label class="setall">Set all '+ps.length+' to'+
+  const setall=ps.length>1?'<label class="setall"><span>Set all '+ps.length+' to</span>'+
    '<select data-change="assignAll" data-inst="'+id+'" aria-label="Set every configuration from '+esc(INST[id].name)+' to one instance">'+
-   '<option value="">Choose…</option>'+opts('')+'</select></label>':'';
+   '<option value="">Choose…</option>'+opts('')+'</select></label>':'<span></span>';
   const lines=ps.map(function(p){
    const chosen=m.assign[p.src.id]||'';
    const lbl=p.outcome==='link'?((p.copy?'Imports as a copy · ':'Imports · ')+p.status)
@@ -642,16 +645,18 @@ function reviewHTML(file,m){
             :p.outcome==='link'?[p.copy?'Word for word the same as a configuration already here — both will run':'',
                                  p.how==='name'?'Key matched by name — check it':''].filter(Boolean).join(' · ')
             :p.why;
-   return '<li><span class="pt">'+TL[p.src.type]+'</span><span>'+esc(p.src.desc)+'</span>'+
-    '<span class="rs">'+(chosen?'':'<span class="req">Required</span>')+
+   return '<li><span class="nm">'+esc(p.src.desc)+'</span>'+
+    '<span class="rs">'+
      '<select class="'+(chosen?'':'need')+'" data-change="assign" data-id="'+p.src.id+'" aria-label="Instance for '+esc(p.src.desc)+'">'+
      '<option value="">Choose an instance…</option>'+opts(chosen)+'</select></span>'+
     '<span class="po '+p.outcome+'">'+lbl+'</span>'+
     (why?'<span class="why'+(p.outcome==='link'?' muted':'')+'">'+esc(why)+'</span>':'')+'</li>';}).join('');
   return '<div class="pg'+(ps.some(p=>!m.assign[p.src.id])?' need':'')+'"><div class="pgh">'+
-   '<b>From '+esc(INST[id].name)+'</b>'+
-   '<span class="tag '+(present?'ok':'dr')+'">'+(present?'An instance of this name is on this Edge':'Not on this Edge')+'</span>'+
-   setall+'</div><ul class="pl">'+lines+'</ul></div>';}).join('');
+   '<span class="ttl"><b>From '+esc(INST[id].name)+'</b>'+
+   '<span class="tag '+(present?'ok':'dr')+'">'+(present?'An instance of this name is on this Edge':'Not on this Edge')+'</span></span>'+
+   setall+'<span></span></div>'+
+   '<div class="plh"><span>'+TL[file.type]+' configuration</span><span>Instance on this Edge</span><span>Outcome</span></div>'+
+   '<ul class="pl">'+lines+'</ul></div>';}).join('');
  const created={},used={};
  file.items.forEach(function(x){
   (x.actions||[]).forEach(function(a){if(a.t==='WDB')created[a.key]=1;});
