@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Config Export / Import — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--or:#ff4301;--orH:#ff5a1f;--orS:#fff3ed;--side:#1e1c1c;--ink:#111827;--ink2:#374151;--mut:#6b7280;--line:#e5e7eb;--soft:#f9fafb;--okB:#dcfce7;--okT:#15803d;--noB:#fee2e2;--noT:#b91c1c;--drB:#fef3c7;--drT:#92400e;--drL:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:14px/1.45 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+h1,h2,h3,h4{font-weight:600}
+.topbar{background:#111827;color:#fff;padding:9px max(16px,2vw);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.tbt{font-size:13px;font-weight:700}
+.tbh{font-size:12.5px;color:#9ca3af}
+.seg{display:inline-flex;background:rgba(255,255,255,.13);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;color:#e5e7eb;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:6px}
+.seg button.on{background:#fff;color:#111827}
+.seg button:not(.on):hover{color:#fff;background:rgba(255,255,255,.12)}
+.nav{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px 10px;align-items:center;margin-top:2px}
+.ngl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;font-weight:700;margin-left:2px}
+.ngl.b{margin-left:8px}
+.nstep{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#e5e7eb;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.nstep:hover{background:rgba(255,255,255,.16);color:#fff}
+.nstep i{font-style:normal;width:18px;height:18px;border-radius:9px;background:rgba(255,255,255,.2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.nstep.on{background:var(--or);border-color:var(--or);color:#fff}
+.nstep.on i{background:rgba(0,0,0,.28)}
+.pbar{position:sticky;top:0;z-index:60;background:#f3f4f6;border-bottom:1px solid #d1d5db;padding:10px max(16px,2vw)}
+.pb1{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.pbt{font-size:15px;font-weight:600;margin-right:4px}
+.sysl{font-size:13px;color:var(--mut)}
+.psel{height:34px;border:1px solid #d1d5db;border-radius:8px;padding:0 10px;background:#fff;font-weight:500;font-size:13px}
+.usb{height:34px;border:1px solid #d1d5db;border-radius:8px;background:#fff;padding:0 12px;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:500}
+.usb b{color:var(--or)}
+.lnk{border:0;background:none;color:var(--mut);text-decoration:underline;text-underline-offset:2px;font-size:13px;padding:6px 4px}
+.try{flex-basis:100%;margin:6px 0 0;font-size:13px;color:#4b5563;max-width:110ch}
+.try b{color:var(--ink);font-weight:600}
+.pop{position:fixed;z-index:90;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.16);padding:10px;width:min(470px,calc(100vw - 24px))}
+.pop h4{margin:2px 4px 8px;font-size:14px}
+.pop .empty{margin:6px 4px;color:var(--mut);font-size:13px}
+.uf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px;border-radius:8px;align-items:center}
+.uf:hover{background:var(--soft)}
+.uf b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.uf span{grid-column:1;font-size:12px;color:var(--mut)}
+.uf button{grid-row:1/span 2;grid-column:2;border:0;background:none;color:var(--mut);padding:6px;border-radius:6px}
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:calc(100vh - 104px)}
+.side{background:var(--side);color:#fff;padding:16px 12px 20px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;padding:2px 10px 18px}
+.logo i{width:28px;height:28px;border-radius:7px;background:var(--or);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;font-weight:700}
+.sh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#fff;padding:9px 10px;border-radius:8px;font-size:14.5px;font-weight:500;text-align:left}
+.sh:hover{background:rgba(255,255,255,.1)}
+.sk{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px 22px}
+.sc{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;color:#fff;padding:8px 10px;border-radius:7px;font-size:13px;text-align:left}
+.sc:hover{background:rgba(255,255,255,.12)}
+.sc.on{background:rgba(255,255,255,.2)}
+.sc.dead{color:#d1d5db}
+.dbadge{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--drL);color:#1f1300;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.sfoot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.14);font-size:12.5px;color:#e5e7eb}
+.sfoot span{color:#9ca3af}
+.main{background:#fff;padding-bottom:48px}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:16px 20px 8px}
+.ph1{font-size:30px;font-weight:500;line-height:1.1}
+.ph2{font-size:20px;font-weight:500}
+.ph svg{align-self:center}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:4px 20px 14px}
+.tl,.tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flt{height:38px;border:0;border-radius:8px;background:#fff;padding:0 28px 0 10px;font-size:13px;font-weight:500;color:#374151;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#6b7280 50%),linear-gradient(135deg,#6b7280 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 8px) 55%;background-size:5px 5px;background-repeat:no-repeat;max-width:230px}
+.flt:hover{background-color:var(--soft)}
+.btn{border:0;border-radius:6px;padding:8px 18px;font-size:14px;font-weight:500;min-height:38px;display:inline-flex;align-items:center;gap:6px;justify-content:center;white-space:nowrap}
+.btn.pr{background:var(--or);color:#fff}
+.btn.pr:hover{background:var(--orH)}
+.btn.bd{background:#fff;color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.btn.bd:hover{background:var(--orS)}
+.btn.gh{background:#fff;color:var(--ink2);box-shadow:inset 0 0 0 1px #9ca3af}
+.btn:disabled,.btn:disabled:hover{background:#d1d5db;color:#6b7280;box-shadow:none;cursor:not-allowed}
+.btn.sm{padding:4px 12px;min-height:30px;font-size:13px}
+.ib{width:38px;height:38px;border-radius:6px;border:1px solid var(--or);background:#fff;color:var(--or);display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
+.ib:hover,.ib.on{background:var(--or);color:#fff}
+.ib:disabled,.ib:disabled:hover{border-color:#d1d5db;color:#9ca3af;background:#fff;cursor:not-allowed}
+.tip{display:inline-flex}
+.selbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 20px 12px;padding:10px 14px;border-radius:8px;background:var(--orS);border:1px solid #ffc9b3}
+.selbar b{font-size:14px}
+.selbar span{font-size:13px;color:var(--ink2)}
+.sp{flex:1}
+.scroll{overflow-x:auto}
+.tw{padding:0 20px}
+table.et{width:100%;border-collapse:collapse;min-width:960px}
+.et thead th{background:var(--or);color:#fff;font-weight:500;font-size:15px;padding:14px 8px;text-align:center;position:relative;white-space:nowrap}
+.et thead th+th::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:2px;border-radius:2px;background:#fff}
+.et td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}
+.et tr.imp td{background:#f0f9ff}
+.et tr.pick{cursor:pointer}
+.et tr.pick:hover td{background:#fafafa}
+.et tr.sel td{background:var(--orS)}
+.et td.ck,.et th.ck{width:46px}
+.et input[type=checkbox]{width:17px;height:17px;accent-color:var(--or);cursor:pointer}
+.newh{font-size:10px;font-weight:700;background:#fff;color:var(--or);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.pill{display:inline-block;border-radius:4px;padding:2px 8px;font-weight:500;font-size:13px;white-space:nowrap}
+.pill.ok{background:var(--okB);color:var(--okT)}
+.pill.no{background:var(--noB);color:var(--noT)}
+.pill.dr{background:var(--drB);color:var(--drT);cursor:help}
+.misskey{color:#92400e;font-weight:500}
+.dots{border:0;background:none;padding:6px;border-radius:6px;color:#374151;display:inline-flex}
+.dots:hover{background:#f3f4f6}
+.empty-row td{padding:22px;color:#4b5563;font-size:15px}
+.note{margin:12px 20px 0;font-size:13px;color:#4b5563;max-width:100ch}
+.menu{position:fixed;z-index:90;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.14);padding:4px;min-width:210px}
+.menu button{display:flex;gap:9px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;font-size:13px;text-align:left;border-radius:6px;color:#374151}
+.menu button:hover:not(:disabled){background:var(--soft)}
+.menu button:disabled{opacity:.45;cursor:not-allowed}
+.menu .del{color:#ef4444}
+.back{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:80}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,calc(100vw - 24px));max-height:90vh;background:#fff;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:85}
+.modal.sm{width:min(440px,calc(100vw - 24px))}
+.mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mh h2{margin:0;font-size:18px;font-weight:700}
+.x{border:0;background:none;padding:6px;border-radius:6px;color:#374151;display:inline-flex}
+.x:hover{background:#f3f4f6}
+.mbody{padding:16px 20px;overflow:auto}
+.mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;align-items:center}
+.mf .meta{margin-right:auto;font-size:13px;color:var(--mut)}
+.lab{font-size:13px;font-weight:600;margin:0 0 8px}
+.fcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;margin-bottom:8px;align-items:center}
+.fcard svg{grid-row:1/span 2;color:var(--or)}
+.fcard b{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.fcard span{font-size:12.5px;color:var(--mut)}
+.fcard.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or);background:var(--orS)}
+.fempty{border:1.5px dashed #d1d5db;border-radius:10px;padding:18px;text-align:center;color:#4b5563;font-size:13.5px}
+.fempty p{margin:0 0 10px}
+.ban{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:11px 13px;font-size:13.5px;margin:12px 0}
+.ban svg{flex:none;margin-top:2px}
+.ban.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.ban.warn{background:#fffbeb;border:1px solid #fcd34d;color:#78350f}
+.ban .btn{margin-top:8px}
+.vline{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.step{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--or);margin:18px 0 8px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.sum span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px}
+.s1{background:var(--okB);color:var(--okT)}
+.s2{background:var(--drB);color:var(--drT)}
+.s3{background:#f3f4f6;color:#374151}
+.pg{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.pg.need{border-color:var(--drL);box-shadow:0 0 0 1px var(--drL)}
+.pgh{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
+.pgh b{font-size:14px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.tag.ok{background:var(--okB);color:var(--okT)}
+.tag.dr{background:var(--drB);color:var(--drT)}
+.asg{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-left:auto}
+.asg select{height:32px;border:1px solid #d1d5db;border-radius:7px;padding:0 8px;background:#fff;font-size:12.5px;max-width:230px}
+.asg select.need{border:2px solid var(--drL);background:#fffbeb}
+.req{font-size:10.5px;font-weight:700;color:#92400e;background:var(--drB);border-radius:4px;padding:1px 5px}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:grid;grid-template-columns:92px minmax(0,1fr) 220px auto;gap:4px 10px;padding:8px 12px;border-top:1px solid #f3f4f6;font-size:13px;align-items:center}
+.pl li:first-child{border-top:0}
+.pt{color:var(--mut);font-size:12px}
+.po{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.po.link{background:var(--okB);color:var(--okT)}
+.po.draft{background:var(--drB);color:var(--drT)}
+.po.blocked{background:#f3f4f6;color:#4b5563}
+.why{grid-column:2/-1;color:#7c2d12;font-size:12px}
+.rs{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.rs select{height:30px;width:100%;max-width:206px;border:1px solid #d1d5db;border-radius:7px;padding:0 6px;background:#fff;font-size:12.5px}
+.rs select.need{border:2px solid var(--drL);background:#fffbeb}
+.setall{display:flex;align-items:center;gap:6px;font-size:12px;color:#4b5563;margin-left:auto}
+.setall select{height:30px;border:1px solid #d1d5db;border-radius:7px;padding:0 6px;background:#fff;font-size:12.5px;max-width:200px}
+.why.muted{color:#4b5563}
+.dupc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:10px 0}
+.dupc select{height:32px;border:1px solid #d1d5db;border-radius:7px;padding:0 8px;background:#fff;font-size:13px}
+.nts{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:#4b5563}
+.nts li{margin:3px 0}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100vw);background:#fff;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:85}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);gap:12px}
+.dh h2{margin:0;font-size:20px;font-weight:600}
+.dbody{flex:1;overflow:auto;padding:18px 20px 28px}
+.df{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.df .meta{margin-right:auto;font-size:13px;color:var(--mut)}
+.secd{margin-bottom:18px}
+.secd>h3{font-size:15px;margin:0 0 10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.fld{margin-bottom:12px}
+.fld>label,.fld>.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;font-weight:600;margin-bottom:5px}
+.fld select,.ro{width:100%;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 10px;background:#fff;font-size:14px}
+.ro{display:flex;align-items:center;background:var(--soft);color:#374151;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fld.need select{border:2px solid var(--drL);background:#fffbeb}
+.fh{margin:5px 0 0;font-size:12.5px}
+.fh.miss{color:#7c2d12}
+.needt{font-size:11px;font-weight:600;color:var(--drT);background:var(--drB);border-radius:4px;padding:1px 6px}
+.acard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.acard h4{margin:0 0 8px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.acard h4 span{font-weight:500;color:var(--mut);font-size:12.5px}
+.nos{margin:0;font-size:12.5px;color:var(--mut)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:95;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;gap:10px;align-items:flex-start;background:#111827;color:#fff;border-radius:10px;padding:11px 14px;font-size:13px;max-width:400px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.toast.warn{background:#92400e}
+.toast p{margin:0}
+.toast .ti{display:inline-flex;font-weight:700}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{display:none}}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="bar"></div>
+<div id="app"></div>
+<div id="ov"></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+/* ---------- helpers ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'];
+const fmtDate=s=>{if(!s)return '';const p=s.split('-');return (+p[2])+' '+MON[+p[1]-1]+' '+p[0];};
+let SEQ=100;const uid=p=>p+(++SEQ);
+const sv=(d,w)=>'<svg viewBox="0 0 24 24" width="'+(w||18)+'" height="'+(w||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const IC={
+ up:sv('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'),
+ down:sv('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+ x:sv('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
+ xs:sv('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',15),
+ dots:sv('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'),
+ edit:sv('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>',16),
+ copy:sv('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',16),
+ hist:sv('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',16),
+ trash:sv('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',16),
+ tog:sv('<rect x="1" y="5" width="22" height="14" rx="7"/><circle cx="8" cy="12" r="3"/>',16),
+ file:sv('<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>',22),
+ warn:sv('<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+ check:sv('<polyline points="20 6 9 17 4 12"/>',16),
+ arrow:sv('<polyline points="9 18 15 12 9 6"/>',20),
+ usb:sv('<circle cx="10" cy="7" r="1"/><circle cx="4" cy="20" r="1"/><path d="M4.7 19.3 19 5"/><path d="m21 3-3 1 2 2Z"/><path d="M9.26 7.68 5 12l2 5"/><path d="m10 14 5 2 3.5-3.5"/>'),
+ grid:sv('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>'),
+ plug:sv('<path d="M12 22v-5"/><path d="M9 7V2"/><path d="M15 7V2"/><path d="M6 13V8h12v5a6 6 0 0 1-12 0Z"/>')
+};
+const ARR=' › ';
+
+/* ---------- the two Edge systems ---------- */
+const SYSDEF={src:{name:'Frinks Office – Test Edge',ver:'26.17'},tgt:{name:'Plant Edge – Line 4',ver:'26.17'}};
+const INST={i1:{name:'Front Door Assembly'},i2:{name:'Fender Line'},i3:{name:'Tailgate Line'}};
+const SYSK=['result','total_count','cycle_complete','current_variant'];
+const TL={read:'PLC Read',write:'PLC Write',action:'Internal Action'};
+const AL={TI:'Trigger Image',CV:'Change Variant',WDB:'Write to DB',DR:'Dashboard Refresh'};
+const PAGE={
+ read:{title:'PLC Read Configurations',add:'Add Read Configuration',noun:'PLC Read configurations'},
+ write:{title:'PLC Write Configurations',add:'Add Write Configuration',noun:'PLC Write configurations'},
+ action:{title:'Internal Action Configuration',add:'Add Internal Action',noun:'Internal Action configurations'}};
+const ORDER={read:0,write:1,action:2};
+const COLS={
+ read:['Instance','Description','Read From','Communication Type','Condition','Trigger Action','Status','Actions'],
+ write:['Instance','Description','Write To','Condition','Communication Type','Status','Actions'],
+ action:['Instance','Description','Condition','Trigger Action','Status','Actions']};
+
+/* what each Edge holds for each instance */
+const TREE={
+ src:{
+  i1:{plc:'Modbus TCP',captures:['Front Door RH'+ARR+'Hinge Side','Front Door RH'+ARR+'Lock Side'],noCam:[],
+      modKeys:['BEAD_HINGE_1'+ARR+'result','BEAD_LOCK_1'+ARR+'result','GAP_TOP'+ARR+'result'],variants:['Front Door RH','Front Door LH']},
+  i2:{plc:'EtherNet IP',captures:['Fender LH'+ARR+'Front'],noCam:[],
+      modKeys:['FENDER_EDGE'+ARR+'result'],variants:['Fender LH','Fender RH']}},
+ tgt:{
+  i1:{plc:'Modbus TCP',captures:['Front Door RH'+ARR+'Hinge Side','Front Door RH'+ARR+'Lock Side'],noCam:['Front Door RH'+ARR+'Lock Side'],
+      modKeys:['BEAD_HINGE_1'+ARR+'result','BEAD_LOCK_1'+ARR+'result'],variants:['Front Door RH']},
+  i3:{plc:'Modbus TCP',captures:['Tailgate'+ARR+'Rear'],noCam:[],
+      modKeys:['TAILGATE_SEAL'+ARR+'result'],variants:['Tailgate RH','Tailgate LH']}}};
+
+function seed(){
+ return {
+ src:[
+  {id:'R1',type:'read',inst:'i1',desc:'Cycle start from PLC',comm:'Modbus TCP',addr:'Coil 101',cond:{op:'Always',val:''},
+   actions:[{t:'TI',cap:'Front Door RH'+ARR+'Hinge Side',delay:0}],status:'Active',updated:'2026-11-18'},
+  {id:'R2',type:'read',inst:'i1',desc:'Trigger lock side camera',comm:'Modbus TCP',addr:'Coil 102',cond:{op:'Equal to',val:'1'},
+   actions:[{t:'TI',cap:'Front Door RH'+ARR+'Lock Side',delay:200}],status:'Active',updated:'2026-11-19'},
+  {id:'R3',type:'read',inst:'i1',desc:'Batch number from PLC',comm:'Modbus TCP',addr:'Register 40010',cond:{op:'Always',val:''},
+   actions:[{t:'WDB',key:'batch_no',val:'Key value'}],status:'Active',updated:'2026-11-20'},
+  {id:'R4',type:'read',inst:'i1',desc:'Switch to LH variant',comm:'Modbus TCP',addr:'Coil 105',cond:{op:'Equal to',val:'1'},
+   actions:[{t:'CV',variant:'Front Door LH'}],status:'Inactive',updated:'2026-11-21'},
+  {id:'W1',type:'write',inst:'i1',desc:'Send hinge bead result',comm:'Modbus TCP',addr:'Coil 201',wval:'Key value',
+   key:'BEAD_HINGE_1'+ARR+'result',cond:{op:'Equal to',val:'1'},actions:[],status:'Active',updated:'2026-11-18'},
+  {id:'W2',type:'write',inst:'i1',desc:'Send top gap result',comm:'Modbus TCP',addr:'Coil 202',wval:'Key value',
+   key:'GAP_TOP'+ARR+'result',cond:{op:'Equal to',val:'0'},actions:[],status:'Active',updated:'2026-11-22'},
+  {id:'W3',type:'write',inst:'i2',desc:'Send fender edge result',comm:'EtherNet IP',addr:'Byte 12',wval:'Key value',
+   key:'FENDER_EDGE'+ARR+'result',cond:{op:'Equal to',val:'1'},actions:[],status:'Active',updated:'2026-11-22'},
+  {id:'A1',type:'action',inst:'i1',desc:'Log batch on every cycle',key:'batch_no',cond:{op:'Always',val:''},
+   actions:[{t:'WDB',key:'shift_log',val:'Key value'}],status:'Active',updated:'2026-11-23'},
+  {id:'A2',type:'action',inst:'i1',desc:'Refresh dashboard at cycle end',key:'Instance'+ARR+'cycle_complete',cond:{op:'Equal to',val:'1'},
+   actions:[{t:'DR',delay:500}],status:'Active',updated:'2026-11-23'}],
+ tgt:[
+  {id:'T1',type:'read',inst:'i1',desc:'Cycle start from PLC',comm:'Modbus TCP',addr:'Coil 101',cond:{op:'Always',val:''},
+   actions:[{t:'TI',cap:'Front Door RH'+ARR+'Hinge Side',delay:0}],status:'Active',updated:'2026-11-24'},
+  {id:'T2',type:'write',inst:'i1',desc:'Send top gap to PLC',comm:'Modbus TCP',addr:'Coil 210',wval:'Key value',
+   key:'GAP_TOP'+ARR+'result',cond:{op:'Equal to',val:'0'},actions:[],status:'Draft',was:'Active',updated:'2026-11-28',
+   missing:{kind:'key',from:'GAP_TOP'+ARR+'result',reason:'removed from this instance by a scripts update',
+    text:'GAP_TOP'+ARR+'result: removed from this instance by a scripts update'}},
+  {id:'T3',type:'action',inst:'i3',desc:'Refresh dashboard at cycle end',key:'Instance'+ARR+'cycle_complete',cond:{op:'Equal to',val:'1'},
+   actions:[{t:'DR',delay:500}],status:'Active',updated:'2026-11-26'}]};
+}
+
+let DB,S;
+function reset(){
+ const sd=seed();
+ const mode=(S&&S.mode)||'after',step=(S&&S.step)||null;
+ DB={src:{instances:['i1','i2'],items:sd.src},tgt:{instances:['i1','i3'],items:sd.tgt}};
+ S={sys:'src',page:'read',usb:[],sel:new Set(),selecting:null,
+    f:{inst:'',comm:'',status:''},modal:null,drawer:null,menu:null,usbPop:null,
+    plc:{src:false,tgt:false},lastImport:{src:[],tgt:[]},toasts:[],mode:mode,step:step};
+}
+/* 'after' = Export / Import exist. 'today' = Frinks Edge as it ships now. */
+const AFTER=()=>S.mode==='after';
+
+/* ---------- keys available on a system for an instance ---------- */
+function customKeys(sys,instId){
+ const s=new Set();
+ DB[sys].items.forEach(function(x){
+  if(x.inst!==instId||x.status==='Draft')return;
+  (x.actions||[]).forEach(function(a){if(a.t==='WDB'&&a.key)s.add(a.key);});});
+ return Array.from(s);
+}
+function availKeys(sys,instId,extraItems){
+ const t=TREE[sys][instId];if(!t)return [];
+ const extra=new Set();
+ (extraItems||[]).forEach(function(x){
+  if(x.inst!==instId)return;
+  (x.actions||[]).forEach(function(a){if(a.t==='WDB'&&a.key)extra.add(a.key);});});
+ return SYSK.map(k=>'Instance'+ARR+k).concat(t.modKeys,customKeys(sys,instId),Array.from(extra));
+}
+const isCustomKey=k=>!!k&&k.indexOf('Instance'+ARR)!==0&&k.indexOf(ARR+'result')<0;
+
+/* ---------- export ---------- */
+function makeFile(type,items,fromSys){
+ const label={read:'PLC-Read',write:'PLC-Write',action:'Internal-Actions'}[type];
+ return {id:uid('f'),name:'FrinksEdge_'+label+'_'+items.length+'-configs_'+today()+'.zip',
+  type:type,items:items.map(clone),from:SYSDEF[fromSys].name,fromSys:fromSys,ver:SYSDEF[fromSys].ver,at:today()};
+}
+
+/* ---------- import planning ---------- */
+const sig=x=>JSON.stringify([x.type,x.inst,x.desc,x.key||'',x.addr||'',x.cond,x.actions||[]]);
+function isDup(sys,src,targetInst,file){
+ const probe=Object.assign({},src,{inst:targetInst});
+ return DB[sys].items.some(x=>x.type===src.type&&(sig(x)===sig(probe)||(x.origId===src.id&&x.fromSys===file.fromSys)));
+}
+/* Every thing a configuration points at but cannot find makes it a Draft.
+   Nothing is skipped: an identical duplicate still comes in as a second copy. */
+function planOne(sys,src,targetInst,file,soFar){
+ const t=TREE[sys][targetInst];
+ if(!t)return {outcome:'blocked',why:'No instance chosen yet'};
+ const dup=isDup(sys,src,targetInst,file);
+ const draft=m=>({outcome:'draft',missing:m,copy:dup,status:src.was||src.status});
+ if(src.comm&&t.plc&&src.comm!==t.plc)
+  return draft({kind:'protocol',from:t.plc,
+   text:INST[targetInst].name+' is mapped to a '+t.plc+' PLC on this Edge'});
+ const ti=(src.actions||[]).find(a=>a.t==='TI');
+ if(ti){
+  if(t.captures.indexOf(ti.cap)<0)
+   return draft({kind:'capture',from:ti.cap,text:'The capture '+ti.cap+' is not on this instance'});
+  if(t.noCam.indexOf(ti.cap)>=0)
+   return draft({kind:'camera',from:ti.cap,
+    text:'No camera is assigned to '+ti.cap+' — assign it in Vision and upload the instance again'});
+ }
+ const cv=(src.actions||[]).find(a=>a.t==='CV');
+ if(cv&&t.variants.indexOf(cv.variant)<0)
+  return draft({kind:'variant',from:cv.variant,text:'The variant '+cv.variant+' is not on this instance'});
+ if(src.key){
+  const avail=availKeys(sys,targetInst,soFar);
+  if(avail.indexOf(src.key)<0){
+   const reason=isCustomKey(src.key)
+    ?'created by a PLC Read configuration — import that file too'
+    :'not on this instance';
+   return draft({kind:'key',from:src.key,reason:reason,text:src.key+': '+reason});
+  }
+  if(targetInst!==src.inst&&t.modKeys.indexOf(src.key)>=0)
+   return {outcome:'link',how:'name',copy:dup,status:src.was||src.status};
+ }
+ return {outcome:'link',copy:dup,status:src.was||src.status};
+}
+function planAll(sys,file,m){
+ const out=[],soFar=[];
+ const items=clone(file.items).sort((a,b)=>ORDER[a.type]-ORDER[b.type]);
+ items.forEach(function(src){
+  const target=m.assign[src.id]||'';
+  const r=target?planOne(sys,src,target,file,soFar):{outcome:'blocked',why:'No instance chosen yet'};
+  if(r.outcome==='link'||r.outcome==='draft')soFar.push(Object.assign({},src,{inst:target}));
+  out.push(Object.assign({src:src,target:target},r));
+ });
+ return out;
+}
+function runImport(sys,file,m){
+ const plan=planAll(sys,file,m),made=[];
+ plan.forEach(function(p){
+  if(p.outcome!=='link'&&p.outcome!=='draft')return;
+  const it=clone(p.src);
+  it.id=uid('n');it.inst=p.target;it.origId=p.src.id;it.fromSys=file.fromSys;it.updated=today();
+  if(p.outcome==='draft'){it.status='Draft';it.was=p.src.was||p.src.status;it.missing=p.missing;}
+  else{it.status=p.status;delete it.was;delete it.missing;if(p.how==='name')it.how='name';}
+  DB[sys].items.push(it);made.push(it.id);
+ });
+ return {plan:plan,made:made,fixed:recheckDrafts(sys)};
+}
+/* after any import, a Draft returns to its exported status once the thing
+   it was missing — key, capture, camera, variant or PLC protocol — is there */
+function draftResolved(sys,x){
+ const t=TREE[sys][x.inst],m=x.missing;
+ if(!t||!m)return false;
+ if(m.kind==='key')return availKeys(sys,x.inst).indexOf(x.key||m.from)>=0;
+ if(m.kind==='capture')return t.captures.indexOf(m.from)>=0&&t.noCam.indexOf(m.from)<0;
+ if(m.kind==='camera')return t.captures.indexOf(m.from)>=0&&t.noCam.indexOf(m.from)<0;
+ if(m.kind==='variant')return t.variants.indexOf(m.from)>=0;
+ if(m.kind==='protocol')return !x.comm||!t.plc||x.comm===t.plc;
+ return false;
+}
+function recheckDrafts(sys){
+ const fixed=[];let moved=true;
+ while(moved){
+  moved=false;
+  DB[sys].items.forEach(function(x){
+   if(x.status!=='Draft')return;
+   if(draftResolved(sys,x)){
+    x.status=x.was||'Active';delete x.missing;delete x.was;fixed.push(x.id);moved=true;}
+  });
+ }
+ return fixed;
+}
+
+/* ---------- toasts ---------- */
+function toast(text,opt){
+ opt=opt||{};
+ const id=uid('t');S.toasts.push({id:id,text:text,kind:opt.kind||'ok'});S.toasts=S.toasts.slice(-3);renderToasts();
+ setTimeout(function(){S.toasts=S.toasts.filter(t=>t.id!==id);renderToasts();},opt.ms||6500);
+}
+function renderToasts(){
+ document.getElementById('toasts').innerHTML=S.toasts.map(t=>
+  '<div class="toast '+t.kind+'"><span class="ti">'+(t.kind==='warn'?'!':IC.check)+'</span><p>'+t.text+'</p></div>').join('');
+}
+const dead=what=>toast(esc(what)+' is not part of this prototype.',{kind:'warn',ms:3000});
+
+/* ---------- walkthrough steps ---------- */
+const STEPS=[
+ {id:'export-read',n:1,grp:'src',label:'Export PLC Read'},
+ {id:'usb',n:2,grp:'src',label:'Carry on USB'},
+ {id:'import-read',n:3,grp:'tgt',label:'Review PLC Read'},
+ {id:'import-write',n:4,grp:'tgt',label:'Review PLC Write'},
+ {id:'drafts',n:5,grp:'tgt',label:'Drafts & a copy'},
+ {id:'internal-action',n:6,grp:'tgt',label:'Internal Action status'}];
+function topHTML(){
+ const seg=(m,l)=>'<button class="'+(S.mode===m?'on':'')+'" data-act="mode" data-arg="'+m+'" aria-pressed="'+(S.mode===m)+'">'+l+'</button>';
+ const one=s=>'<button class="nstep'+(S.step===s.id?' on':'')+'" data-act="step" data-arg="'+s.id+'"'+
+  (S.step===s.id?' aria-current="step"':'')+'><i>'+s.n+'</i>'+esc(s.label)+'</button>';
+ const grp=(k,lbl,cls)=>'<span class="ngl'+(cls||'')+'">'+esc(lbl)+'</span>'+STEPS.filter(s=>s.grp===k).map(one).join('');
+ return '<div class="topbar"><span class="tbt">Config Export / Import — prototype</span>'+
+  '<div class="seg" role="group" aria-label="Which Frinks Edge">'+seg('today','Today')+seg('after','After change')+'</div>'+
+  '<span class="tbh">'+(AFTER()
+   ?'Export and Import on the three configuration screens, plus the Draft status.'
+   :'Frinks Edge as it ships today — no Export, no Import, no Draft.')+'</span>'+
+  '<nav class="nav" aria-label="Walkthrough">'+grp('src',SYSDEF.src.name)+grp('tgt',SYSDEF.tgt.name,' b')+'</nav></div>';
+}
+/* ---------- prototype bar ---------- */
+function barHTML(){
+ return '<div class="pbar"><div class="pb1">'+
+ '<span class="sysl">You are on</span>'+
+ '<select class="psel" data-change="sys">'+Object.keys(SYSDEF).map(k=>
+  '<option value="'+k+'"'+(S.sys===k?' selected':'')+'>'+esc(SYSDEF[k].name)+'</option>').join('')+'</select>'+
+ (AFTER()?'<button class="usb" data-act="usbPop">'+IC.usb+' USB drive <b>'+S.usb.length+'</b></button>':'')+
+ '<button class="lnk" data-act="reset">Start over</button>'+
+ (AFTER()
+  ?'<p class="try"><b>Try it:</b> walk the numbered steps above, or do it by hand — on the Test Edge open PLC Read Configurations, '+
+   'tap the download icon, tick every row, Export. Switch to Line 4 and tap the upload icon: the Fender Line needs an instance before '+
+   'anything imports, one configuration is already here word for word, and two come in as Drafts — one capture has no camera here and '+
+   'one variant is not on this Edge. Then import the Internal Actions and watch a Draft fix itself.</p>'
+  :'<p class="try"><b>Today:</b> the same three screens as they ship now. A configuration cannot leave the Edge it was made on, so every '+
+   'one of these was typed in again by hand at the plant. No Export, no Import, no USB, no Draft.</p>')+
+ '</div></div>';
+}
+function usbFile(t){return S.usb.filter(f=>f.type===t)[0];}
+function exportAll(){
+ ['read','write','action'].forEach(function(t){
+  const items=DB.src.items.filter(x=>x.type===t);
+  if(items.length)S.usb.push(makeFile(t,items,'src'));});
+}
+function openImportModal(type){
+ const f=usbFile(type);if(!f)return;
+ S.modal={kind:'import',type:type,fileId:f.id,assign:{}};preAssign();
+}
+function autoImport(type){
+ const f=usbFile(type);if(!f)return;
+ const m={assign:{}};
+ f.items.forEach(function(x){
+  m.assign[x.id]=DB.tgt.instances.indexOf(x.inst)>=0?x.inst:DB.tgt.instances[0];});
+ S.lastImport.tgt=runImport('tgt',f,m).made;
+}
+function goStep(id){
+ if(!STEPS.some(s=>s.id===id))id=STEPS[0].id;
+ S.step=id;reset();S.step=id;
+ const after=AFTER();
+ if(id==='export-read'){S.sys='src';S.page='read';
+  if(after){S.selecting='read';DB.src.items.forEach(function(x){if(x.type==='read')S.sel.add(x.id);});}}
+ else if(id==='usb'){S.sys='src';S.page='read';
+  if(after){exportAll();S.usbPop={auto:true,x:16,y:150};}}
+ else if(id==='import-read'){S.sys='tgt';S.page='read';if(after){exportAll();openImportModal('read');}}
+ else if(id==='import-write'){S.sys='tgt';S.page='write';if(after){exportAll();openImportModal('write');}}
+ else if(id==='drafts'){S.sys='tgt';S.page='read';if(after){exportAll();autoImport('read');}}
+ else if(id==='internal-action'){S.sys='tgt';S.page='action';if(after){exportAll();autoImport('action');}}
+ S.toasts=[];
+ syncURL();
+}
+function syncURL(){
+ if(location.protocol==='file:'){
+  /* a hash we write fires hashchange on the next task — mark it so we ignore our own */
+  if(S.step&&location.hash.slice(1)!==S.step){S.hashOwn=S.step;location.hash=S.step;}
+  return;}
+ try{history.replaceState(null,'',location.pathname+'?mode='+S.mode+(S.step?'#'+S.step:''));}catch(err){}
+}
+
+/* ---------- sidebar ---------- */
+function sideHTML(){
+ const items=DB[S.sys].items;
+ const dc=t=>items.filter(x=>x.type===t&&x.status==='Draft').length;
+ const badge=n=>(n&&AFTER())?'<span class="dbadge" title="'+n+' '+(n===1?'Draft':'Drafts')+'">'+n+'</span>':'';
+ const child=(p,l)=>'<button class="sc'+(S.page===p?' on':'')+'" data-act="page" data-p="'+p+'"'+(S.page===p?' aria-current="page"':'')+'>'+l+badge(dc(p))+'</button>';
+ const deadc=l=>'<button class="sc dead" data-act="dead" data-arg="'+esc(l)+'">'+l+'</button>';
+ const top=(ic,l)=>'<button class="sh" data-act="dead" data-arg="'+esc(l)+'">'+ic+'<span>'+l+'</span></button>';
+ return '<div class="logo"><i>F</i>Frinks</div>'+
+  top(IC.grid,'Dashboard')+top(IC.grid,'Instances')+
+  '<button class="sh" data-act="dead" data-arg="Integrations">'+IC.plug+'<span>Integrations</span></button>'+
+  '<div class="sk">'+deadc('PLC Setup')+child('read','PLC Read Configurations')+child('write','PLC Write Configurations')+
+   child('action','Internal Action Configuration')+deadc('Action Log')+'</div>'+
+  top(IC.grid,'Reports')+
+  '<div class="sfoot">'+esc(SYSDEF[S.sys].name)+'<br><span>Frinks Edge '+SYSDEF[S.sys].ver+'</span></div>';
+}
+
+/* ---------- table ---------- */
+const condText=c=>c.op==='Always'?'Always':c.op+' '+c.val;
+function whatHTML(x){
+ if(!x.actions||!x.actions.length)return '—';
+ return x.actions.map(function(a){
+  if(a.t==='TI')return 'Trigger Image ('+esc(a.cap.split(ARR).pop())+')';
+  if(a.t==='CV')return 'Change Variant ('+esc(a.variant)+')';
+  if(a.t==='WDB')return 'Write to DB ('+esc(a.key)+')';
+  return AL[a.t]||a.t;}).join('<br>');
+}
+/* in 'today' mode a configuration that would be a Draft just shows its ordinary status */
+const shownStatus=x=>AFTER()?x.status:(x.status==='Draft'?(x.was||'Active'):x.status);
+function statusHTML(x){
+ const st=shownStatus(x);
+ if(st==='Draft'){
+  const why=(x.missing&&x.missing.text)||'Something this configuration points at is missing';
+  return '<span class="pill dr" title="'+esc(why)+'">Draft</span>';}
+ return '<span class="pill '+(st==='Active'?'ok':'no')+'">'+st+'</span>';
+}
+function keyCell(x){
+ if(AFTER()&&x.status==='Draft'&&x.missing&&x.missing.kind==='key')
+  return '<span class="misskey">'+esc(x.missing.from)+'</span>';
+ return esc(x.key||'—');
+}
+function cellsFor(x,type){
+ const dots='<button class="dots" data-act="menu" data-id="'+x.id+'" aria-label="Actions for '+esc(x.desc)+'">'+IC.dots+'</button>';
+ if(type==='read')return [esc(INST[x.inst].name),esc(x.desc),esc(x.addr),esc(x.comm),esc(condText(x.cond)),whatHTML(x),statusHTML(x),dots];
+ if(type==='write')return [esc(INST[x.inst].name),esc(x.desc),esc(x.addr),keyCell(x)+' '+esc(condText(x.cond)),esc(x.comm),statusHTML(x),dots];
+ const c=[esc(INST[x.inst].name),esc(x.desc),keyCell(x)+' '+esc(condText(x.cond)),whatHTML(x)];
+ if(AFTER())c.push(statusHTML(x));
+ c.push(dots);return c;
+}
+const colsFor=type=>(AFTER()||type!=='action')?COLS[type]:COLS[type].filter(c=>c!=='Status');
+function applyFilters(rows){
+ return rows.filter(x=>(!S.f.inst||x.inst===S.f.inst)&&(!S.f.comm||x.comm===S.f.comm)&&(!S.f.status||x.status===S.f.status));
+}
+const filterSelect=(k,label,opts,val)=>'<select class="flt" data-change="f-'+k+'" aria-label="'+label+'">'+
+ opts.map(o=>'<option value="'+esc(o[0])+'"'+(val===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
+const instOpts=()=>[['','All Instances']].concat(DB[S.sys].instances.map(i=>[i,INST[i].name]));
+
+function cfgPageHTML(type){
+ const d=DB[S.sys],P=PAGE[type],sel=S.selecting===type,plcBlock=S.plc[S.sys]&&type!=='action';
+ const last=S.lastImport[S.sys];
+ let rows=applyFilters(d.items.filter(x=>x.type===type));
+ rows=rows.slice().sort((a,b)=>(last.indexOf(b.id)>=0?1:0)-(last.indexOf(a.id)>=0?1:0));
+ const filt=[filterSelect('inst','Instance',instOpts(),S.f.inst)];
+ if(type!=='action')filt.push(filterSelect('comm','Communication type',
+  [['','All Types'],['Modbus TCP','Modbus TCP'],['EtherNet IP','EtherNet IP'],['TCP IP','TCP IP']],S.f.comm));
+ if(AFTER())filt.push(filterSelect('status','Status',type==='action'
+  ?[['','All Status'],['Active','Active'],['Draft','Draft']]
+  :[['','All Status'],['Active','Active'],['Inactive','Inactive'],['Draft','Draft']],S.f.status));
+ const right=AFTER()?[
+  '<span class="tip" title="'+(plcBlock?'Disconnect PLC to import configurations':'Import configurations')+'">'+
+   '<button class="ib" data-act="openImport"'+(plcBlock?' disabled':'')+' aria-label="Import configurations">'+IC.up+'</button></span>',
+  '<span class="tip" title="Export configurations">'+
+   '<button class="ib'+(sel?' on':'')+'" data-act="toggleSelect" aria-label="Export configurations" aria-pressed="'+sel+'">'+IC.down+'</button></span>']:[];
+ if(type!=='action')right.push('<button class="btn bd" data-act="plc">'+(S.plc[S.sys]?'Disconnect PLC':'Connect PLC')+'</button>');
+ right.push('<span class="tip" title="'+(plcBlock?'Disconnect PLC to add configurations':'')+'">'+
+  '<button class="btn pr" data-act="dead" data-arg="'+esc(P.add)+'"'+(plcBlock?' disabled':'')+'>'+P.add+'</button></span>');
+ const visIds=rows.map(r=>r.id);
+ const nVis=visIds.filter(id=>S.sel.has(id)).length;
+ const allOn=visIds.length>0&&nVis===visIds.length;
+ const hidden=S.sel.size-nVis;
+ const head=(sel?'<th class="ck"><input type="checkbox" data-act="selAll"'+(allOn?' checked':'')+' aria-label="Select every row that matches the filters"></th>':'')+
+  colsFor(type).map(c=>'<th>'+c+(type==='action'&&c==='Status'?'<span class="newh">New</span>':'')+'</th>').join('');
+ const body=rows.length?rows.map(function(x){
+  const on=S.sel.has(x.id);
+  return '<tr class="'+(last.indexOf(x.id)>=0?'imp ':'')+(sel?'pick ':'')+(sel&&on?'sel':'')+'"'+(sel?' data-act="toggleRow" data-id="'+x.id+'"':'')+'>'+
+   (sel?'<td class="ck"><input type="checkbox" data-act="toggleRow" data-id="'+x.id+'"'+(on?' checked':'')+' aria-label="Select '+esc(x.desc)+'"></td>':'')+
+   cellsFor(x,type).map(c=>'<td>'+c+'</td>').join('')+'</tr>';}).join('')
+  :'<tr class="empty-row"><td colspan="'+(colsFor(type).length+(sel?1:0))+'">'+
+    (d.items.some(x=>x.type===type)?'No configurations match these filters.':'No configurations added yet.')+'</td></tr>';
+ return '<div class="ph"><span class="ph1">Integration</span>'+IC.arrow+'<span class="ph2">'+P.title+'</span></div>'+
+ '<div class="tbar"><div class="tl">'+filt.join('')+'</div><div class="tr">'+right.join('')+'</div></div>'+
+ (sel?'<div class="selbar" role="region" aria-label="Export selection"><b>'+S.sel.size+' selected</b><span>'+
+   (hidden>0?hidden+' hidden by this filter — they still export.':'The header box selects every row that matches the filters.')+
+   '</span><span class="sp"></span><button class="btn gh" data-act="cancelSelect">Cancel</button>'+
+   '<button class="btn pr" data-act="doExport"'+(S.sel.size?'':' disabled')+'>'+IC.down+' Export'+(S.sel.size?' '+S.sel.size:'')+'</button></div>':'')+
+ '<div class="tw scroll"><table class="et"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
+ (type==='action'
+  ?(AFTER()
+    ?'<p class="note">Internal Action has no Status column today, so every rule is always on. Draft needs this column. It shows Active or Draft only — there is still no way to switch a working rule off.</p>'
+    :'<p class="note">There is no Status column here today, so every rule on this screen is always on.</p>')
+  :'');
+}
+
+/* ---------- import modal ---------- */
+function reviewHTML(file,m){
+ const srcInsts=[];file.items.forEach(x=>{if(srcInsts.indexOf(x.inst)<0)srcInsts.push(x.inst);});
+ const plan=planAll(S.sys,file,m);
+ const unresolved=file.items.filter(x=>!m.assign[x.id]);
+ const n={link:0,draft:0,blocked:0};plan.forEach(p=>{n[p.outcome]++;});
+ const copies=plan.filter(p=>p.outcome==='link'&&p.copy).length;
+ const opts=c=>DB[S.sys].instances.map(i=>'<option value="'+i+'"'+(c===i?' selected':'')+'>'+esc(INST[i].name)+'</option>').join('');
+ const groups=srcInsts.map(function(id){
+  const present=DB[S.sys].instances.indexOf(id)>=0;
+  const ps=plan.filter(p=>p.src.inst===id);
+  const setall=ps.length>1?'<label class="setall">Set all '+ps.length+' to'+
+   '<select data-change="assignAll" data-inst="'+id+'" aria-label="Set every configuration from '+esc(INST[id].name)+' to one instance">'+
+   '<option value="">Choose…</option>'+opts('')+'</select></label>':'';
+  const lines=ps.map(function(p){
+   const chosen=m.assign[p.src.id]||'';
+   const lbl=p.outcome==='link'?((p.copy?'Imports as a copy · ':'Imports · ')+p.status)
+            :p.outcome==='draft'?'Draft':'Waiting';
+   const why=p.outcome==='draft'?p.missing.text
+            :p.outcome==='link'?[p.copy?'Word for word the same as a configuration already here — both will run':'',
+                                 p.how==='name'?'Key matched by name — check it':''].filter(Boolean).join(' · ')
+            :p.why;
+   return '<li><span class="pt">'+TL[p.src.type]+'</span><span>'+esc(p.src.desc)+'</span>'+
+    '<span class="rs">'+(chosen?'':'<span class="req">Required</span>')+
+     '<select class="'+(chosen?'':'need')+'" data-change="assign" data-id="'+p.src.id+'" aria-label="Instance for '+esc(p.src.desc)+'">'+
+     '<option value="">Choose an instance…</option>'+opts(chosen)+'</select></span>'+
+    '<span class="po '+p.outcome+'">'+lbl+'</span>'+
+    (why?'<span class="why'+(p.outcome==='link'?' muted':'')+'">'+esc(why)+'</span>':'')+'</li>';}).join('');
+  return '<div class="pg'+(ps.some(p=>!m.assign[p.src.id])?' need':'')+'"><div class="pgh">'+
+   '<b>From '+esc(INST[id].name)+'</b>'+
+   '<span class="tag '+(present?'ok':'dr')+'">'+(present?'An instance of this name is on this Edge':'Not on this Edge')+'</span>'+
+   setall+'</div><ul class="pl">'+lines+'</ul></div>';}).join('');
+ const created={},used={};
+ file.items.forEach(function(x){
+  (x.actions||[]).forEach(function(a){if(a.t==='WDB')created[a.key]=1;});
+  if(x.key&&isCustomKey(x.key))used[x.key]=1;});
+ const chain=Object.keys(used).filter(k=>created[k]);
+ const notes=['PLC addresses are copied exactly as they are. Check them with the PLC programmer at this plant.',
+  'Imported configurations take effect at the next deployment of their instance.'];
+ if(n.draft)notes.unshift('A Draft comes in but never runs and never blocks a deployment. Fix what it points at and it goes back to the status it had on the Test Edge, on its own.');
+ if(copies)notes.unshift(plural(copies,'configuration')+' here '+(copies===1?'is':'are')+' word for word the same as '+
+  (copies===1?'one':'ones')+' already on this Edge. '+(copies===1?'It comes':'They come')+' in as a second copy and both will run — delete one afterwards if that is not what you want.');
+ if(chain.length)notes.unshift('The key <b>'+chain.map(esc).join(', ')+'</b> is created by a PLC Read configuration in this file, so the configurations that use it link in the same import.');
+ return '<p class="step">Step 1 — which instance does each configuration belong to?</p>'+
+ (unresolved.length?'<div class="ban warn">'+IC.warn+'<div>'+plural(unresolved.length,'configuration')+' still '+
+   (unresolved.length===1?'needs':'need')+' an instance. Each row is set on its own, so they can go to different instances. Nothing imports until every row is answered.</div></div>':'')+
+ groups+
+ '<p class="step">Step 2 — what will happen</p>'+
+ '<div class="sum"><span class="s1">'+n.link+' import</span><span class="s2">'+n.draft+' as Draft</span></div>'+
+ '<ul class="nts">'+notes.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+}
+function importModalHTML(){
+ const m=S.modal,file=S.usb.filter(f=>f.id===m.fileId)[0];
+ let body='',canImport=false,count=0;
+ const files=S.usb.length
+  ?S.usb.map(f=>'<button class="fcard'+(f.id===m.fileId?' on':'')+'" data-act="pickFile" data-id="'+f.id+'" aria-pressed="'+(f.id===m.fileId)+'">'+
+     IC.file+'<b>'+esc(f.name)+'</b><span>'+TL[f.type]+' · '+plural(f.items.length,'configuration')+' · from '+esc(f.from)+'</span></button>').join('')
+  :'<div class="fempty"><p>The USB drive is empty. Export something on the Test Edge first.</p>'+
+    (S.sys==='tgt'?'<button class="btn bd sm" data-act="gotoSrc">Switch to the Test Edge</button>':'')+'</div>';
+ body+='<p class="lab">Choose a file from the USB drive</p>'+files;
+ if(file){
+  body+='<p class="vline">Made on '+esc(file.from)+' · Frinks Edge '+file.ver+' · '+fmtDate(file.at)+'.</p>';
+  if(file.type!==m.type){
+   body+='<div class="ban err">'+IC.warn+'<div>This file has '+TL[file.type]+' configurations. Import it from '+PAGE[file.type].title+'.<br>'+
+    '<button class="btn sm bd" data-act="goImport" data-arg="'+file.type+'">Open '+PAGE[file.type].title+'</button></div></div>';
+  }else{
+   body+=reviewHTML(file,m);
+   const plan=planAll(S.sys,file,m);
+   count=plan.filter(p=>p.outcome==='link'||p.outcome==='draft').length;
+   canImport=!file.items.some(x=>!m.assign[x.id])&&count>0;
+  }
+ }
+ return '<div class="back" data-close="modal"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">'+
+ '<div class="mh"><h2 id="mt">Import '+PAGE[m.type].noun+'</h2><button class="x" data-act="closeModal" aria-label="Close">'+IC.x+'</button></div>'+
+ '<div class="mbody">'+body+'</div>'+
+ '<div class="mf"><span class="meta">Importing on '+esc(SYSDEF[S.sys].name)+'</span>'+
+ '<button class="btn gh" data-act="closeModal">Cancel</button>'+
+ '<button class="btn pr" data-act="doImport"'+(canImport?'':' disabled')+'>'+(canImport?'Import '+count:'Import')+'</button></div></div>';
+}
+function confirmModalHTML(){
+ const x=findItem(S.modal.id);if(!x)return '';
+ return '<div class="back" data-close="modal"></div><div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="ct">'+
+ '<div class="mh"><h2 id="ct">Confirmation Message</h2><button class="x" data-act="closeModal" aria-label="Close">'+IC.x+'</button></div>'+
+ '<div class="mbody">The '+TL[x.type]+' configuration “'+esc(x.desc)+'” will be deleted. Do you still want to continue?</div>'+
+ '<div class="mf"><button class="btn gh" data-act="closeModal">Cancel</button>'+
+ '<button class="btn pr" data-act="doDelete" data-id="'+x.id+'">Delete</button></div></div>';
+}
+
+/* ---------- edit drawer: the ordinary one, nothing added ---------- */
+const findItem=id=>DB[S.sys].items.filter(x=>x.id===id)[0];
+const roField=(l,v)=>'<div class="fld">'+(l?'<span class="fl">'+esc(l)+'</span>':'')+'<div class="ro" title="'+esc(v)+'">'+esc(v)+'</div></div>';
+function drawerHTML(){
+ const w=S.drawer.work,wasDraft=S.drawer.wasDraft;
+ const miss=wasDraft?(S.drawer.orig.missing||null):null;
+ const keyDraft=!!miss&&miss.kind==='key';
+ const keys=availKeys(S.sys,w.inst);
+ const needKey=w.type!=='read'&&!w.key;
+ const keyField='<div class="fld'+(needKey?' need':'')+'"><label for="keysel">Key'+(needKey?'<span class="needt">Select a key</span>':'')+'</label>'+
+  '<select id="keysel" data-change="key"><option value="">Select…</option>'+
+  keys.map(k=>'<option value="'+esc(k)+'"'+(w.key===k?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select>'+
+  (keyDraft?'<p class="fh miss">The key this configuration used, <b>'+esc(miss.from)+'</b>, is '+esc(miss.reason)+'.</p>':'')+'</div>';
+ let secs=(miss&&!keyDraft?'<div class="ban warn">'+IC.warn+'<div>This is a Draft. '+esc(miss.text)+
+   '. It cannot be fixed on this screen — once that is in place the Draft goes back to '+esc(S.drawer.orig.was||'Active')+' on its own.</div></div>':'')+
+  '<div class="secd"><h3>Select Instance</h3>'+roField('',INST[w.inst].name)+'</div>'+
+  '<div class="secd"><h3>Description</h3>'+roField('',w.desc)+'</div>';
+ if(w.type!=='action')secs+='<div class="secd"><h3>Communication Type</h3>'+roField('',w.comm)+'</div>';
+ if(w.type==='read'){
+  secs+='<div class="secd"><h3>Where do you want to read from?</h3>'+roField('',w.addr)+'</div>'+
+   '<div class="secd"><h3>When do you want to trigger an action?</h3><div class="g2">'+
+   roField('Operator',w.cond.op)+roField('Value',w.cond.op==='Always'?'Any change':w.cond.val)+'</div></div>';
+ }else{
+  secs+='<div class="secd"><h3>When do you want to '+(w.type==='write'?'write':'trigger an action')+'?</h3>'+keyField+
+   '<div class="g2">'+roField('Operator',w.cond.op)+roField('Value',w.cond.op==='Always'?'Any change':w.cond.val)+'</div></div>';
+ }
+ if(w.type==='write')secs+='<div class="secd"><h3>Where do you want to write?</h3><div class="g2">'+
+  roField('Write to',w.addr)+roField('Value',w.wval)+'</div></div>';
+ else secs+='<div class="secd"><h3>What should the triggered action do?</h3>'+
+  ((w.actions||[]).map(function(a,i){
+   const ord=(w.type==='action'?'Execution Order ':'Priority ')+(i+1);
+   let inner='<p class="nos">No settings.</p>';
+   if(a.t==='TI')inner='<div class="g2">'+roField('Variant | Capture',a.cap)+roField('Delay',a.delay+' ms')+'</div>';
+   else if(a.t==='CV')inner=roField('Switch to Variant',a.variant);
+   else if(a.t==='WDB')inner='<div class="g2">'+roField('Create Key',a.key)+roField('Key Value',a.val)+'</div>';
+   else if(a.t==='DR')inner=roField('Delay',a.delay+' ms');
+   return '<div class="acard"><h4>'+(AL[a.t]||a.t)+'<span>'+ord+'</span></h4>'+inner+'</div>';}).join('')||'<p class="nos">No actions.</p>')+'</div>';
+ const canSave=!needKey;
+ return '<div class="back" data-close="drawer"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dt">'+
+ '<div class="dh"><h2 id="dt">Edit '+TL[w.type]+' Configuration</h2><button class="x" data-act="closeDrawer" aria-label="Close">'+IC.x+'</button></div>'+
+ '<div class="dbody">'+secs+'</div>'+
+ '<div class="df"><span class="meta">'+(keyDraft?'Pick a key that exists on this Edge, then save.':'')+'</span>'+
+ '<button class="btn gh" data-act="closeDrawer">Cancel</button>'+
+ '<span class="tip" title="'+(canSave?'':'Every field is required, exactly as on any configuration')+'">'+
+ '<button class="btn pr" data-act="saveDrawer"'+(canSave?'':' disabled')+'>Save</button></span></div></aside>';
+}
+
+/* ---------- overlays ---------- */
+function overlayHTML(){
+ let h='';
+ if(S.modal)h+=S.modal.kind==='import'?importModalHTML():confirmModalHTML();
+ if(S.drawer)h+=drawerHTML();
+ if(S.menu){
+  const x=findItem(S.menu.id);
+  if(x){
+   const plcBlock=S.plc[S.sys]&&x.type!=='action',dr=AFTER()&&x.status==='Draft';
+   h+='<div class="menu" role="menu" style="top:'+S.menu.y+'px;left:'+S.menu.x+'px">'+
+   '<button role="menuitem" data-act="dead" data-arg="Clone"'+(plcBlock?' disabled':'')+'>'+IC.copy+' Clone</button>'+
+   '<button role="menuitem" data-act="edit" data-id="'+x.id+'"'+(plcBlock?' disabled':'')+'>'+IC.edit+' Edit</button>'+
+   (x.type==='action'?'':'<span class="tip" style="display:block" title="'+(dr?'A Draft cannot run — fix its key first':'')+'">'+
+     '<button role="menuitem" data-act="toggleStatus" data-id="'+x.id+'"'+(dr||plcBlock?' disabled':'')+'>'+IC.tog+' '+
+     (x.status==='Active'?'Mark Inactive':'Mark Active')+'</button></span>')+
+   '<button role="menuitem" data-act="dead" data-arg="View history">'+IC.hist+' View history</button>'+
+   '<button role="menuitem" class="del" data-act="askDelete" data-id="'+x.id+'"'+(plcBlock?' disabled':'')+'>'+IC.trash+' Delete</button></div>';}}
+ if(S.usbPop){
+  h+='<div class="pop" style="top:'+S.usbPop.y+'px;left:'+S.usbPop.x+'px"><h4>USB drive</h4>'+
+   (S.usb.length?S.usb.map(f=>'<div class="uf"><b>'+esc(f.name)+'</b><span>'+TL[f.type]+' · '+
+     plural(f.items.length,'configuration')+' · from '+esc(f.from)+'</span>'+
+     '<button data-act="rmFile" data-id="'+f.id+'" aria-label="Remove '+esc(f.name)+'">'+IC.xs+'</button></div>').join('')
+   :'<p class="empty">No files yet. Export something on the Test Edge.</p>')+'</div>';}
+ return h;
+}
+
+/* ---------- render ---------- */
+function render(){
+ const keep=[].slice.call(document.querySelectorAll('.dbody,.mbody,.scroll')).map(e=>e.scrollTop+'/'+e.scrollLeft);
+ document.getElementById('top').innerHTML=topHTML();
+ document.getElementById('bar').innerHTML=barHTML();
+ document.getElementById('app').innerHTML=
+  '<div class="shell"><aside class="side" aria-label="Frinks Edge navigation">'+sideHTML()+'</aside>'+
+  '<main class="main">'+cfgPageHTML(S.page)+'</main></div>';
+ document.getElementById('ov').innerHTML=overlayHTML();
+ if(S.usbPop&&S.usbPop.auto){
+  const b=document.querySelector('[data-act="usbPop"]'),p=document.querySelector('.pop');
+  if(b&&p){const r=b.getBoundingClientRect();
+   p.style.top=(r.bottom+6)+'px';p.style.left=Math.max(8,Math.min(r.left,innerWidth-490))+'px';}}
+ [].slice.call(document.querySelectorAll('.dbody,.mbody,.scroll')).forEach(function(e,i){
+  if(keep[i]){const p=keep[i].split('/');e.scrollTop=+p[0];e.scrollLeft=+p[1];}});
+ renderToasts();
+}
+
+/* ---------- import helpers ---------- */
+function preAssign(){
+ const f=S.usb.filter(x=>x.id===S.modal.fileId)[0];
+ S.modal.assign={};
+ if(!f)return;
+ f.items.forEach(function(x){
+  if(DB[S.sys].instances.indexOf(x.inst)>=0)S.modal.assign[x.id]=x.inst;});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+ const closeEl=e.target.closest('[data-close]');
+ if(closeEl){const w=closeEl.dataset.close;if(w==='modal')S.modal=null;if(w==='drawer')S.drawer=null;render();return;}
+ const el=e.target.closest('[data-act]');
+ if(!el){if(S.menu||S.usbPop){S.menu=null;S.usbPop=null;render();}return;}
+ const a=el.dataset.act,id=el.dataset.id,arg=el.dataset.arg;
+ if(a!=='menu'&&a!=='usbPop'){S.menu=null;S.usbPop=null;}
+ if(a==='reset'){if(S.step)goStep(S.step);else reset();render();return;}
+ if(a==='mode'){
+  if(S.mode!==arg){
+   S.mode=arg;
+   if(S.step)goStep(S.step);
+   else{S.modal=null;S.drawer=null;S.menu=null;S.usbPop=null;S.selecting=null;S.sel.clear();
+        S.f={inst:'',comm:'',status:''};if(!AFTER())S.usb=[];syncURL();}}
+  render();return;}
+ if(a==='step'){goStep(arg);render();return;}
+ if(a==='dead'){dead(arg);render();return;}
+ if(a==='page'){S.page=el.dataset.p;S.step=null;S.selecting=null;S.sel.clear();S.f={inst:'',comm:'',status:''};render();return;}
+ if(a==='plc'){S.plc[S.sys]=!S.plc[S.sys];render();return;}
+ if(a==='usbPop'){const r=el.getBoundingClientRect();
+  S.usbPop=S.usbPop?null:{x:Math.max(8,Math.min(r.left,innerWidth-490)),y:r.bottom+6};render();return;}
+ if(a==='rmFile'){S.usb=S.usb.filter(f=>f.id!==id);if(S.modal&&S.modal.fileId===id){S.modal.fileId=null;S.modal.assign={};}render();return;}
+ if(a==='menu'){const r=el.getBoundingClientRect();
+  S.menu={id:id,x:Math.max(8,Math.min(r.left-170,innerWidth-230)),y:Math.min(r.bottom+4,innerHeight-230)};render();return;}
+ if(a==='toggleSelect'){S.selecting=S.selecting===S.page?null:S.page;S.sel.clear();render();return;}
+ if(a==='cancelSelect'){S.selecting=null;S.sel.clear();render();return;}
+ if(a==='toggleRow'){
+  if(e.target.tagName==='INPUT'&&el.tagName!=='INPUT')return;
+  if(S.sel.has(id))S.sel.delete(id);else S.sel.add(id);render();return;}
+ if(a==='selAll'){
+  const rows=applyFilters(DB[S.sys].items.filter(x=>x.type===S.page)).map(x=>x.id);
+  const all=rows.length>0&&rows.every(r=>S.sel.has(r));
+  rows.forEach(r=>{if(all)S.sel.delete(r);else S.sel.add(r);});render();return;}
+ if(a==='doExport'){
+  const items=DB[S.sys].items.filter(x=>S.sel.has(x.id));
+  const f=makeFile(S.page,items,S.sys);
+  S.usb.push(f);S.selecting=null;S.sel.clear();
+  toast('<b>'+esc(f.name)+'</b> downloaded. It is on the USB drive in the bar above.');render();return;}
+ if(a==='openImport'){S.modal={kind:'import',type:S.page,fileId:S.usb.length?S.usb[S.usb.length-1].id:null,assign:{}};preAssign();render();return;}
+ if(a==='pickFile'){S.modal.fileId=id;preAssign();render();return;}
+ if(a==='gotoSrc'){S.sys='src';S.modal=null;S.sel.clear();S.selecting=null;render();return;}
+ if(a==='goImport'){S.page=arg;S.modal.type=arg;render();return;}
+ if(a==='closeModal'){S.modal=null;render();return;}
+ if(a==='doImport'){
+  const f=S.usb.filter(x=>x.id===S.modal.fileId)[0];
+  const res=runImport(S.sys,f,S.modal);
+  S.lastImport[S.sys]=res.made;
+  const n={link:0,draft:0,blocked:0};
+  res.plan.forEach(p=>{n[p.outcome]++;});
+  S.modal=null;
+  let msg=plural(n.link,'configuration')+' imported';
+  if(n.draft)msg+=', '+n.draft+' as Draft';
+  toast(msg+'.');
+  if(res.fixed.length)setTimeout(function(){
+   toast(plural(res.fixed.length,'Draft')+' linked automatically — the key they needed now exists.');},500);
+  render();return;}
+ if(a==='edit'){
+  const x=findItem(id);
+  S.drawer={work:clone(x),orig:clone(x),wasDraft:AFTER()&&x.status==='Draft'};
+  if(S.drawer.wasDraft&&x.missing&&x.missing.kind==='key')S.drawer.work.key='';
+  render();return;}
+ if(a==='closeDrawer'){S.drawer=null;render();return;}
+ if(a==='saveDrawer'){
+  const w=S.drawer.work,x=findItem(w.id);
+  if(w.type!=='read')x.key=w.key;
+  x.updated=today();
+  if(AFTER()&&x.status==='Draft'){
+   const m=x.missing;
+   const fixed=(m&&m.kind==='key')?(!!x.key&&availKeys(S.sys,x.inst).indexOf(x.key)>=0):draftResolved(S.sys,x);
+   if(fixed){x.status=x.was||'Active';delete x.missing;delete x.was;
+    toast('Saved. It is no longer a Draft — it is '+x.status+' and will load at the next deployment.');}
+   else toast('Saved. It is still a Draft — '+esc(m?m.text:'something it points at is missing')+'.',{kind:'warn'});}
+  else toast('Saved.');
+  S.drawer=null;recheckDrafts(S.sys);render();return;}
+ if(a==='toggleStatus'){const x=findItem(id);x.status=x.status==='Active'?'Inactive':'Active';render();return;}
+ if(a==='askDelete'){S.modal={kind:'confirm',id:id};render();return;}
+ if(a==='doDelete'){DB[S.sys].items=DB[S.sys].items.filter(x=>x.id!==id);S.modal=null;toast('Configuration deleted.');render();return;}
+});
+document.addEventListener('change',function(e){
+ const el=e.target.closest('[data-change]');if(!el)return;
+ const k=el.dataset.change,v=el.value;
+ if(k==='sys'){S.sys=v;S.step=null;S.sel.clear();S.selecting=null;S.modal=null;S.drawer=null;S.f={inst:'',comm:'',status:''};}
+ else if(k.indexOf('f-')===0){S.f[k.slice(2)]=v;}
+ else if(k==='assign'){S.modal.assign[el.dataset.id]=v;}
+ else if(k==='assignAll'){
+  const f=S.usb.filter(x=>x.id===S.modal.fileId)[0];
+  if(f&&v)f.items.forEach(function(x){if(x.inst===el.dataset.inst)S.modal.assign[x.id]=v;});}
+ else if(k==='key'){S.drawer.work.key=v;}
+ render();
+});
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Escape')return;
+ if(S.drawer)S.drawer=null;
+ else if(S.modal)S.modal=null;
+ else if(S.menu||S.usbPop){S.menu=null;S.usbPop=null;}
+ else return;
+ render();
+});
+addEventListener('hashchange',function(){
+ const h=location.hash.replace('#',''),own=S.hashOwn;
+ S.hashOwn=null;
+ if(!h||h===S.step||h===own||!STEPS.some(s=>s.id===h))return;
+ goStep(h);render();
+});
+reset();
+const qm=/[?&]mode=(today|after)/.exec(location.search);
+S.mode=qm?qm[1]:'after';
+goStep(location.hash.replace('#','')||STEPS[0].id);
+render();
+</script>
+</body>
+</html>
