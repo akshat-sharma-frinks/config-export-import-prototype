@@ -126,6 +126,13 @@ table.et{width:100%;border-collapse:collapse;min-width:960px}
 .mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;align-items:center}
 .mf .meta{margin-right:auto;font-size:13px;color:var(--mut)}
 .lab{font-size:13px;font-weight:600;margin:0 0 8px}
+.fbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 11px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--soft);margin-bottom:4px}
+.fbar svg{grid-column:1;grid-row:1/span 2;color:var(--or)}
+.fbar b{grid-column:2;grid-row:1;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.fbar .meta{grid-column:2;grid-row:2;font-size:12.5px;color:var(--mut)}
+.fbar .chg{grid-column:3;grid-row:1/span 2;align-self:center;justify-self:end;white-space:nowrap}
+.fpick{display:grid;gap:6px;margin:8px 0 0}
+.fpick p{margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9ca3af}
 .fcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;margin-bottom:8px;align-items:center}
 .fcard svg{grid-row:1/span 2;color:var(--or)}
 .fcard b{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
@@ -679,14 +686,17 @@ function reviewHTML(file,m){
 function importModalHTML(){
  const m=S.modal,file=S.usb.filter(f=>f.id===m.fileId)[0];
  let body='',canImport=false,count=0;
- const files=S.usb.length
-  ?S.usb.map(f=>'<button class="fcard'+(f.id===m.fileId?' on':'')+'" data-act="pickFile" data-id="'+f.id+'" aria-pressed="'+(f.id===m.fileId)+'">'+
-     IC.file+'<b>'+esc(f.name)+'</b><span>'+TL[f.type]+' · '+plural(f.items.length,'configuration')+' · from '+esc(f.from)+'</span></button>').join('')
-  :'<div class="fempty"><p>The USB drive is empty. Export something on the Test Edge first.</p>'+
-    (S.sys==='tgt'?'<button class="btn bd sm" data-act="gotoSrc">Switch to the Test Edge</button>':'')+'</div>';
- body+='<p class="lab">Choose a file from the USB drive</p>'+files;
- if(file){
-  body+='<p class="vline">Made on '+esc(file.from)+' · Frinks Edge '+file.ver+' · '+fmtDate(file.at)+'.</p>';
+ if(!file){
+  body+='<div class="fempty"><p>The USB drive is empty. Export something on the Test Edge first.</p>'+
+   (S.sys==='tgt'?'<button class="btn bd sm" data-act="gotoSrc">Switch to the Test Edge</button>':'')+'</div>';
+ }else{
+  body+='<div class="fbar">'+IC.file+'<b>'+esc(file.name)+'</b>'+
+   (S.usb.length>1?'<button class="btn gh sm chg" data-act="togglePick">'+(m.pick?'Keep this file':'Choose a different file')+'</button>':'')+
+   '<span class="meta">'+TL[file.type]+' · '+plural(file.items.length,'configuration')+' · from '+esc(file.from)+
+   ' · Frinks Edge '+file.ver+' · '+fmtDate(file.at)+'</span></div>';
+  if(m.pick)body+='<div class="fpick"><p>Other files on the USB drive</p>'+
+   S.usb.filter(f=>f.id!==m.fileId).map(f=>'<button class="fcard" data-act="pickFile" data-id="'+f.id+'">'+
+    IC.file+'<b>'+esc(f.name)+'</b><span>'+TL[f.type]+' · '+plural(f.items.length,'configuration')+' · from '+esc(f.from)+'</span></button>').join('')+'</div>';
   if(file.type!==m.type){
    body+='<div class="ban err">'+IC.warn+'<div>This file has '+TL[file.type]+' configurations. Import it from '+PAGE[file.type].title+'.<br>'+
     '<button class="btn sm bd" data-act="goImport" data-arg="'+file.type+'">Open '+PAGE[file.type].title+'</button></div></div>';
@@ -852,8 +862,10 @@ document.addEventListener('click',function(e){
   const f=makeFile(S.page,items,S.sys);
   S.usb.push(f);S.selecting=null;S.sel.clear();
   toast('<b>'+esc(f.name)+'</b> downloaded. It is on the USB drive in the bar above.');render();return;}
- if(a==='openImport'){S.modal={kind:'import',type:S.page,fileId:S.usb.length?S.usb[S.usb.length-1].id:null,assign:{}};preAssign();render();return;}
- if(a==='pickFile'){S.modal.fileId=id;preAssign();render();return;}
+ if(a==='openImport'){const fm=usbFile(S.page);
+  S.modal={kind:'import',type:S.page,fileId:fm?fm.id:(S.usb.length?S.usb[S.usb.length-1].id:null),assign:{}};preAssign();render();return;}
+ if(a==='togglePick'){S.modal.pick=!S.modal.pick;render();return;}
+ if(a==='pickFile'){S.modal.fileId=id;S.modal.pick=false;preAssign();render();return;}
  if(a==='gotoSrc'){S.sys='src';S.modal=null;S.sel.clear();S.selecting=null;render();return;}
  if(a==='goImport'){S.page=arg;S.modal.type=arg;render();return;}
  if(a==='closeModal'){S.modal=null;render();return;}
